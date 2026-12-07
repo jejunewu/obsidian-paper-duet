@@ -1,0 +1,48 @@
+src/ui/view.ts
+  s_968bf4d7b64d25::t_c1e5dd73236d44 8,117,178
+  s_968bf4d7b64d25::t_4c2151b594f669 310,718
+  s_968bf4d7b64d25::t_e9349088c43fb1 915,918,933
+CHANGELOG.md
+  s_968bf4d7b64d25::t_654d9f524b82ad 7-8
+styles.css
+  s_968bf4d7b64d25::t_c1e5dd73236d44 1,9,184,194,201-202,205,209,212
+esbuild.config.mjs
+  s_968bf4d7b64d25::t_ca6fb5add510cc 3
+  s_968bf4d7b64d25::t_4c2151b594f669 4,6-11,13-16,18-20,23-47,49,67-73,75-76,79
+src/main.ts
+  s_968bf4d7b64d25::t_e9349088c43fb1 118-121
+src/pdf/reader.ts
+  s_968bf4d7b64d25::t_e9349088c43fb1 39,611-612,626-627,629
+  s_968bf4d7b64d25::t_4c2151b594f669 89,145,164-165,168,394
+runtime/pdfmath/NOTICE.md
+  s_968bf4d7b64d25::t_654d9f524b82ad 17-19
+assets/OFL.txt
+  s_968bf4d7b64d25::t_9470e99e08206a 1-2
+README.md
+  s_968bf4d7b64d25::t_c1e5dd73236d44 69
+  s_968bf4d7b64d25::t_654d9f524b82ad 19,23-24,26,29,63-68,70-78,90-91,94,117,129
+src/bundled-assets.ts
+  s_968bf4d7b64d25::t_4c2151b594f669 1-15,17-20
+  s_968bf4d7b64d25::t_ca6fb5add510cc 16
+src/pdf/runtime.ts
+  s_968bf4d7b64d25::t_e9349088c43fb1 6,8-11,14-16,38-40,45-46,48
+  s_968bf4d7b64d25::t_4c2151b594f669 3,5,7,12,19-21,24-37,41,43-44,50-52
+docs/TRANSLATION.md
+  s_968bf4d7b64d25::t_654d9f524b82ad 11,29,40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "02c11a58ef2c7d23e07fb827c6c6ce3544aa3258",
+  "prompts": {},
+  "sessions": {
+    "s_968bf4d7b64d25": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a250fb-1eb6-7a80-8bd5-d2818f9398e2",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "wu <w.junjie@trip.com>"
+    }
+  }
+}
