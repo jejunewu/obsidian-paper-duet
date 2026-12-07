@@ -121,7 +121,7 @@ export async function writeAnnotations(
       Rect: rect,
       NM: PDFString.of(`paper-lens:${item.id}`),
       Contents: PDFHexString.fromText(item.text),
-      T: PDFHexString.fromText("Paper Lens"),
+      T: PDFHexString.fromText("Paper Duet"),
       F: 4,
       PaperLensData: PDFHexString.fromText(JSON.stringify(item)),
     };

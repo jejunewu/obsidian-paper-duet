@@ -1,9 +1,9 @@
 {
-  "id": "paper-lens",
-  "name": "Paper Lens",
-  "version": "0.2.0",
+  "id": "paper-duet",
+  "name": "Paper Duet",
+  "version": "0.3.0",
   "minAppVersion": "1.12.7",
-  "description": "Read and annotate papers; translate with PDFMathTranslate and custom model APIs.",
+  "description": "Read and annotate research PDFs and view English originals alongside Chinese translations on macOS.",
   "author": "wu",
   "isDesktopOnly": true
 }

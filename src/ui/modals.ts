@@ -75,7 +75,7 @@ export function unsavedDialog(
     class UnsavedModal extends Modal {
       private choice: "save" | "discard" | "cancel" = "cancel";
       onOpen(): void {
-        this.contentEl.createEl("h2", { text: "有未保存的 Paper Lens 批注" });
+        this.contentEl.createEl("h2", { text: "有未保存的 Paper Duet 批注" });
         this.contentEl.createEl("p", {
           text: "保存会将两栏批注分别写回原文和译文 PDF，并保留各自的首次备份。",
         });

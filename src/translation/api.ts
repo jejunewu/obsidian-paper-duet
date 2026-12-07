@@ -15,8 +15,8 @@ export function apiBaseUrl(value: string): string {
 }
 export function validateApi(config: ModelApiConfig): ModelApiConfig {
   const baseUrl = apiBaseUrl(config.baseUrl);
-  if (!config.model.trim()) throw new Error("请在 Paper Lens 设置中填写翻译模型 ID");
-  if (!config.apiKey.trim()) throw new Error("请在 Paper Lens 设置中填写 API Key（本地无认证服务可填任意非空值）");
+  if (!config.model.trim()) throw new Error("请在 Paper Duet 设置中填写翻译模型 ID");
+  if (!config.apiKey.trim()) throw new Error("请在 Paper Duet 设置中填写 API Key（本地无认证服务可填任意非空值）");
   if (!Number.isFinite(config.timeout) || config.timeout <= 0) throw new Error("API 超时必须大于零");
   return { ...config, baseUrl, model: config.model.trim() };
 }

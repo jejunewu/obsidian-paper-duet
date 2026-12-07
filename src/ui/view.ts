@@ -9,7 +9,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { PDFDocument } from "pdf-lib";
-import type PaperLensPlugin from "../main";
+import type PaperDuetPlugin from "../main";
 import type { Annotation } from "../core/types";
 import { textStyle } from "../core/annotations";
 import { clampZoom, type Position } from "../core/geometry";
@@ -21,7 +21,7 @@ import { TranslationManager } from "../translation/manager";
 import { listModels, validateApi } from "../translation/api";
 import { textDialog, unsavedDialog } from "./modals";
 import { TranslationStatus } from "./translation-status";
-export const VIEW_TYPE = "paper-lens";
+export const VIEW_TYPE = "paper-duet";
 type PaperTool = "select" | "pan" | "text" | "highlight";
 type Pane = "source" | "translation";
 function rgbColor(hex: string): Annotation["color"] {
@@ -78,7 +78,7 @@ export class PaperLensView extends FileView {
   private restoreTranslationPosition?: Position;
   constructor(
     leaf: WorkspaceLeaf,
-    private plugin: PaperLensPlugin,
+    private plugin: PaperDuetPlugin,
   ) {
     super(leaf);
     this.allowNoFile = true;
@@ -91,8 +91,8 @@ export class PaperLensView extends FileView {
   }
   getDisplayText(): string {
     return this.path
-      ? `Paper Lens · ${this.path.split("/").pop()}`
-      : "Paper Lens";
+      ? `Paper Duet · ${this.path.split("/").pop()}`
+      : "Paper Duet";
   }
   getIcon(): string {
     return "scan-text";
@@ -113,7 +113,7 @@ export class PaperLensView extends FileView {
     state: Record<string, unknown>,
     result: ViewStateResult,
   ): Promise<void> {
-    // Restore tabs saved before Paper Lens became a standard FileView.
+    // Restore tabs saved before Paper Duet became a standard FileView.
     const path =
       typeof state.file === "string" ? state.file :
         typeof state.path === "string" ? state.path : "";
@@ -177,7 +177,7 @@ export class PaperLensView extends FileView {
     this.contentEl.addClass("paper-lens");
     const toolbar = this.contentEl.createDiv({
       cls: "pl-toolbar",
-      attr: { role: "toolbar", "aria-label": "Paper Lens 工具栏" },
+      attr: { role: "toolbar", "aria-label": "Paper Duet 工具栏" },
     });
     this.saveButton = this.button(toolbar, "保存", () => this.save());
     this.toolButtons.clear();
@@ -255,7 +255,7 @@ export class PaperLensView extends FileView {
     this.button(toolbar, "删除", () => {
       if (this.saveBusy) throw new Error("批注正在保存，请稍候");
       const doc = this.annotationDocument();
-      if (!doc.selected) throw new Error("请先选择 Paper Lens 批注");
+      if (!doc.selected) throw new Error("请先选择 Paper Duet 批注");
       doc.store.remove(doc.selected);
       doc.selected = undefined;
       this.annotationsChanged();
@@ -895,7 +895,7 @@ export class PaperLensView extends FileView {
   private error(error: unknown): void {
     const text = String(error);
     if (this.status) this.status.textContent = text;
-    new Notice(`Paper Lens：${text}`, 10000);
+    new Notice(`Paper Duet：${text}`, 10000);
   }
   fileRenamed(path: string, oldPath: string): void {
     const before = join(this.plugin.basePath, oldPath);

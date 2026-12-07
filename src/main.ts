@@ -11,16 +11,16 @@ import { join, resolve } from "node:path";
 import {
   DEFAULT_SETTINGS,
   normalizeSettings,
-  PaperLensSettingsTab,
-  type PaperLensSettings,
+  PaperDuetSettingsTab,
+  type PaperDuetSettings,
 } from "./settings";
 import type { ModelApiConfig } from "./translation/config";
 import { PdfPicker } from "./ui/modals";
 import { PaperLensView, VIEW_TYPE } from "./ui/view";
 import { disposePdfRuntime } from "./pdf/runtime";
 
-export default class PaperLensPlugin extends Plugin {
-  settings: PaperLensSettings = { ...DEFAULT_SETTINGS };
+export default class PaperDuetPlugin extends Plugin {
+  settings: PaperDuetSettings = { ...DEFAULT_SETTINGS };
   get resourceRoot(): string {
     return join(
       this.basePath,
@@ -48,18 +48,18 @@ export default class PaperLensPlugin extends Plugin {
   get basePath(): string {
     const adapter = this.app.vault.adapter;
     if (!(adapter instanceof FileSystemAdapter))
-      throw new Error("Paper Lens 需要本地桌面 Vault");
+      throw new Error("Paper Duet 需要本地桌面 Vault");
     return adapter.getBasePath();
   }
   async onload(): Promise<void> {
-    if (!Platform.isDesktopApp) {
-      new Notice("Paper Lens 仅支持 macOS 桌面");
+    if (!Platform.isDesktopApp || !Platform.isMacOS) {
+      new Notice("Paper Duet 仅支持 macOS 桌面");
       return;
     }
     this.settings = normalizeSettings(await this.loadData());
     await this.saveSettings();
     this.registerView(VIEW_TYPE, (leaf) => new PaperLensView(leaf, this));
-    this.addSettingTab(new PaperLensSettingsTab(this.app, this));
+    this.addSettingTab(new PaperDuetSettingsTab(this.app, this));
     this.addCommand({
       id: "open-paper",
       name: "打开论文 PDF",
@@ -70,7 +70,7 @@ export default class PaperLensPlugin extends Plugin {
     });
     this.addCommand({
       id: "open-active-pdf",
-      name: "使用 Paper Lens 打开当前 PDF",
+      name: "使用 Paper Duet 打开当前 PDF",
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         if (file?.extension.toLowerCase() !== "pdf") return false;
@@ -78,7 +78,7 @@ export default class PaperLensPlugin extends Plugin {
         return true;
       },
     });
-    this.addRibbonIcon("scan-text", "Paper Lens：打开论文", () =>
+    this.addRibbonIcon("scan-text", "Paper Duet：打开论文", () =>
       new PdfPicker(this.app, (file) => {
         void this.openPaper(file);
       }).open(),
@@ -88,7 +88,7 @@ export default class PaperLensPlugin extends Plugin {
         if (file instanceof TFile && file.extension.toLowerCase() === "pdf")
           menu.addItem((item) =>
             item
-              .setTitle("使用 Paper Lens 打开")
+              .setTitle("使用 Paper Duet 打开")
               .setIcon("scan-text")
               .onClick(() => {
                 void this.openPaper(file);
@@ -117,7 +117,7 @@ export default class PaperLensPlugin extends Plugin {
       });
       await this.app.workspace.revealLeaf(leaf);
     } catch (e) {
-      new Notice(`Paper Lens：${String(e)}`, 10000);
+      new Notice(`Paper Duet：${String(e)}`, 10000);
     }
   }
   onunload(): void {

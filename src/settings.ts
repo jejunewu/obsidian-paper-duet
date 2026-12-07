@@ -1,14 +1,13 @@
 import { PluginSettingTab, Setting, type App } from "obsidian";
-import type PaperLensPlugin from "./main";
+import type PaperDuetPlugin from "./main";
 import { apiBaseUrl, testConnection } from "./translation/api";
-export { DEFAULT_SETTINGS, normalizeSettings, type PaperLensSettings } from "./translation/config";
+export { DEFAULT_SETTINGS, normalizeSettings, type PaperDuetSettings } from "./translation/config";
 
-export class PaperLensSettingsTab extends PluginSettingTab {
-  constructor(app: App, private plugin: PaperLensPlugin) { super(app, plugin); }
+export class PaperDuetSettingsTab extends PluginSettingTab {
+  constructor(app: App, private plugin: PaperDuetPlugin) { super(app, plugin); }
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "Paper Lens" });
     containerEl.createEl("p", { text: "PDFMathTranslate-next 在本地识别段落和排版，通过你指定的 OpenAI 兼容 API 翻译。" });
     new Setting(containerEl).setName("模型 API 地址")
       .setDesc("填写包含 /v1 或服务自定义前缀的 Base URL，也支持完整 /chat/completions 地址。")

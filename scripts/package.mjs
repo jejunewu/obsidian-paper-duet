@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFile, rm } from "node:fs/promises";
 const { version } = JSON.parse(await readFile("manifest.json", "utf8"));
-const output = `paper-lens-${version}.zip`;
+const output = `paper-duet-${version}.zip`;
 // zip updates existing archives and would otherwise retain retired resources.
 await rm(`dist/${output}`, { force: true });
 const result = spawnSync(

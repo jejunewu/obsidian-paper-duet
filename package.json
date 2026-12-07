@@ -1,8 +1,8 @@
 {
-  "name": "obsidian-paper-lens",
-  "version": "0.2.0",
+  "name": "obsidian-paper-duet",
+  "version": "0.3.0",
   "private": true,
-  "description": "Paper Lens plugin for Obsidian.",
+  "description": "Paper Duet plugin for Obsidian.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",

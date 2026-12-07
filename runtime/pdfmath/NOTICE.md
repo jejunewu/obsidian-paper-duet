@@ -1,6 +1,6 @@
 # Local translation runtime
 
-Paper Lens invokes unmodified open-source packages in a separate Python process.
+Paper Duet invokes unmodified open-source packages in a separate Python process.
 The bridge implements progress, cancellation and artifact validation; upstream
 packages implement recognition, paragraph translation and PDF typesetting.
 

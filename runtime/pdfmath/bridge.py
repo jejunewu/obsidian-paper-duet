@@ -1,4 +1,4 @@
-"""Paper Lens protocol adapter; translation and layout are upstream implementations.
+"""Paper Duet protocol adapter; translation and layout are upstream implementations.
 
 Credentials arrive through stdin and are never written to settings or job files.
 Imports are deferred so publishing/validation can be tested without the ML runtime.
@@ -197,7 +197,7 @@ def main():
         # Catch the known BitStream import break without loading the ML model.
         from bitstring import BitStream
         import pymupdf
-        print("Paper Lens PDFMathTranslate runtime ready", flush=True)
+        print("Paper Duet PDFMathTranslate runtime ready", flush=True)
         return
     payload = json.load(sys.stdin)
     api = payload["api"]

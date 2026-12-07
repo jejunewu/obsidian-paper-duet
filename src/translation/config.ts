@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export interface PaperLensSettings {
+export interface PaperDuetSettings {
   apiBaseUrl: string;
   apiModel: string;
   apiKeySecret: string;
@@ -20,12 +20,12 @@ export interface ModelApiConfig {
   effort: string;
   autoGlossary: boolean;
 }
-export const DEFAULT_SETTINGS: PaperLensSettings = {
-  apiBaseUrl: "https://api.openai.com/v1", apiModel: "", apiKeySecret: "paper-lens-api-key",
+export const DEFAULT_SETTINGS: PaperDuetSettings = {
+  apiBaseUrl: "https://api.openai.com/v1", apiModel: "", apiKeySecret: "paper-duet-api-key",
   apiTimeout: 60, translationConcurrency: 4, reasoningEffort: "", autoGlossary: false,
-  workDir: join(homedir(), "Library/Application Support/Paper Lens"),
+  workDir: join(homedir(), "Library/Application Support/Paper Duet"),
 };
-export function normalizeSettings(raw: unknown): PaperLensSettings {
+export function normalizeSettings(raw: unknown): PaperDuetSettings {
   const old = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   const settings = { ...DEFAULT_SETTINGS };
   for (const key of ["apiBaseUrl", "apiModel", "apiKeySecret", "reasoningEffort", "workDir"] as const)

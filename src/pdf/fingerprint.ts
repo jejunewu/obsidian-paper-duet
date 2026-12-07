@@ -2,7 +2,7 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNull, PDFObject, PDFStream 
 import { isPaperLensAnnotation } from "./annotations";
 import { digest } from "../translation/protocol";
 
-// Hash the reachable PDF object graph, not its file serialization. Paper Lens
+// Hash the reachable PDF object graph, not its file serialization. Paper Duet
 // annotations and their font are excluded; original annotations, content streams,
 // images, fonts, page geometry and meaningful document metadata remain included.
 export async function translationFingerprint(bytes: Uint8Array): Promise<string> {

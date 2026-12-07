@@ -109,7 +109,7 @@ export class TranslationManager {
     if (this.active) throw new Error("当前论文已有翻译任务");
     const owner = TranslationManager.owners.get(options.sourcePath);
     if (owner && owner !== this && !restoreOnly)
-      throw new Error("这篇论文已在另一个 Paper Lens 标签页翻译");
+      throw new Error("这篇论文已在另一个 Paper Duet 标签页翻译");
     this.starting = true;
     if (!restoreOnly) {
       this.lockKey = options.sourcePath;

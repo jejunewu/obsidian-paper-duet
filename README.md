@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/images/paper-lens-logo.png" alt="论镜（Paper Lens）Logo：论文与镜头" width="160" />
+  <img src="docs/images/paper-lens-logo.png" alt="论镜（Paper Duet）Logo：论文与镜头" width="160" />
 </p>
 
-# Paper Lens · 论镜
+# Paper Duet · 论镜
 
-**论镜（Paper Lens）** 是一款 Obsidian 论文阅读插件，支持阅读、批注英文论文，并在同一标签页对照简体中文译文。
+**论镜（Paper Duet）** 是一款 Obsidian 论文阅读插件，支持阅读、批注英文论文，并在同一标签页对照简体中文译文。
 
 - 原文与译文双栏阅读，支持同步或独立滚动、缩放和页码跳转。
 - 荧光笔高亮与文字批注，可分别保存到原文和译文 PDF。
@@ -20,15 +20,17 @@
 
 ## 安装
 
-1. 从 [GitHub Releases](https://github.com/jejunewu/obsidian-paper-lens/releases/latest) 下载 `paper-lens-<版本号>.zip`。
-2. 在 Vault 中创建 `.obsidian/plugins/paper-lens/`，将压缩包内的 `main.js`、`manifest.json`、`styles.css` 和完整的 `resources/` 解压到该目录。
-3. 在 Obsidian 的“设置 → 第三方插件”中启用 Paper Lens。
+1. 从 [GitHub Releases](https://github.com/jejunewu/obsidian-paper-lens/releases/latest) 下载 `paper-duet-<版本号>.zip`。
+2. 在 Vault 中创建 `.obsidian/plugins/paper-duet/`，将压缩包内的 `main.js`、`manifest.json`、`styles.css` 和完整的 `resources/` 解压到该目录。
+3. 在 Obsidian 的“设置 → 第三方插件”中启用 Paper Duet。
 
 更新时替换上述文件和资源目录，再关闭并重新启用插件。
 
+从本仓库手动安装的 Paper Lens 0.2.0 升级时，先保存批注、停用旧插件，再安装 Paper Duet。将旧插件目录中的 `data.json` 复制到 `paper-duet` 目录后启用，并重新打开论文标签页。旧设置会继续指向原来的 Obsidian 密钥和工作目录，已有译文和 PDF 批注可以继续使用。
+
 ## 打开与阅读
 
-点击侧边栏的“Paper Lens：打开论文”、执行命令“打开论文 PDF”，或在 PDF 文件右键菜单中选择“使用 Paper Lens 打开”。
+点击侧边栏的“Paper Duet：打开论文”、执行命令“打开论文 PDF”，或在 PDF 文件右键菜单中选择“使用 Paper Duet 打开”。
 
 原文栏始终显示，点击工具栏的“打开译文 / 关闭译文”展开或收起对照栏，拖动中间分隔线可调整两栏宽度。
 
@@ -47,7 +49,7 @@
 | 选择 / 拖动 | 选择文字及批注，或拖动平移页面。 |
 | 荧光笔 | 点击进入连续标注模式，选中文字并松开即可高亮；已有选区时点击可直接高亮。旁边的色块可选颜色，选择模式下选中已有高亮可修改颜色。再次点击、切换工具或在阅读区域按 Esc 退出。 |
 | 插入文本 | 选择文字颜色和字号（6–96 pt），点击工具后在 PDF 中放置透明文字框。选中后可拖动，右下角手柄可调整大小，双击编辑内容。 |
-| 删除 / 撤销 | 删除选中的 Paper Lens 批注，或撤销本次保存前的批注操作。 |
+| 删除 / 撤销 | 删除选中的 Paper Duet 批注，或撤销本次保存前的批注操作。 |
 | 保存 | 将两栏的待保存批注分别写入对应 PDF，保留其他阅读器的批注。 |
 
 每个 PDF 首次保存时会保留 `文件.pdf.paper-lens.bak` 备份。文件被外部修改时，插件会拒绝覆盖；关闭含未保存批注的文档时，可选择保存、放弃或取消关闭。两栏各自保留撤销记录和恢复草稿，收起译文栏后待保存批注仍会保留。
@@ -56,7 +58,7 @@
 
 ## 配置与全文翻译
 
-打开“Obsidian → 设置 → Paper Lens”：
+打开“Obsidian → 设置 → Paper Duet”：
 
 | 配置 | 说明 |
 | --- | --- |
@@ -67,7 +69,7 @@
 | 请求超时 | 单次请求 10–600 秒，默认 60 秒；长段落可适当调高。 |
 | 翻译请求并发 | 1–4，默认 4；同时作为每秒请求上限，遇到服务限流时可降低。 |
 | 自动提取术语表 | 默认关闭；开启可改善术语一致性，会增加 API 请求和耗时。 |
-| 工作目录 | 默认 `~/Library/Application Support/Paper Lens/`，存放运行环境和翻译任务文件。 |
+| 工作目录 | 默认 `~/Library/Application Support/Paper Duet/`，存放运行环境和翻译任务文件。 |
 
 1. 填写 API 地址、API Key 和模型 ID，可点击“测试连接”确认配置；该操作会消耗少量 API 额度。
 2. 打开论文，点击工具栏的“全文翻译”。首次运行会自动准备本地翻译环境。
@@ -79,7 +81,7 @@
 
 译文保存在原 PDF 同目录，命名为 `文件.zh-CN.pdf`；重名时追加编号，避免覆盖已有文件。
 
-在同一 Vault 内移动或重命名原文、父文件夹后，插件可找回匹配的已完成任务并重新关联译文。原文或译文保存 Paper Lens 批注后，重启仍可恢复译文及已保存批注，无需重新翻译。原文正文或模型配置改变时，需要重新翻译。
+在同一 Vault 内移动或重命名原文、父文件夹后，插件可找回匹配的已完成任务并重新关联译文。原文或译文保存 Paper Duet 批注后，重启仍可恢复译文及已保存批注，无需重新翻译。原文正文或模型配置改变时，需要重新翻译。
 
 如果译文文件缺失，插件可从有效的已完成任务中恢复译文正文；原译文中的批注需要从备份找回。
 
@@ -87,7 +89,7 @@
 
 ### 配合 Claudian 问答
 
-安装并启用 Claudian，在 Paper Lens 原文的**选择模式**中选中 PDF 片段，然后在 Claudian 中提问。Claudian 可读取当前 PDF 文件上下文和选区；问答模型、权限和会话由 Claudian 管理。
+安装并启用 Claudian，在 Paper Duet 原文的**选择模式**中选中 PDF 片段，然后在 Claudian 中提问。Claudian 可读取当前 PDF 文件上下文和选区；问答模型、权限和会话由 Claudian 管理。
 
 荧光笔模式会清除已完成高亮的文本选区，需要问答时请切回选择模式并重新选中。
 
