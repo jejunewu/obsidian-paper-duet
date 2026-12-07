@@ -30,6 +30,10 @@ for (const [dir, pattern] of [
   }
 }
 
+const { version } = JSON.parse(await readFile("manifest.json", "utf8"));
+const projectLicense = await readFile("LICENSE", "utf8");
+const sourceUrl = `https://github.com/jejunewu/obsidian-paper-lens/tree/${version}`;
+
 const licenseFiles = [
   ["Noto Sans CJK SC", "assets/OFL.txt"],
   ["PDF.js", `${pdfjs}/LICENSE`],
@@ -73,7 +77,14 @@ const context = await esbuild.context({
   banner: {
     js: 'var __moduleUrl = typeof __filename === "string" ? require("node:url").pathToFileURL(__filename).href : "";',
   },
-  footer: { js: `/*! Third-party notices\n${notices.join("\n")}\n*/` },
+  footer: {
+    js: `/*! Paper Duet — SPDX-License-Identifier: AGPL-3.0-only
+Corresponding source: ${sourceUrl}
+${projectLicense}
+Third-party notices
+${notices.join("\n")}
+*/`,
+  },
   plugins: [
     {
       name: "copy-plugin-files",

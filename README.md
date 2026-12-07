@@ -120,6 +120,8 @@ uv pip install --python "$venv/bin/python" -r requirements.txt
 
 ## 反馈与开源组件
 
+Paper Duet 的原创代码采用 [GNU AGPL v3](LICENSE)（`AGPL-3.0-only`）。各版本的对应源码与构建脚本可从同版本的 GitHub Release 获取。
+
 使用问题和功能建议请提交到 [GitHub Issues](https://github.com/jejunewu/obsidian-paper-lens/issues)，版本变化见 [更新记录](CHANGELOG.md)。反馈时请注明插件版本、Obsidian 版本和问题现象，避免附带 API Key 或敏感论文内容。
 
 - [PDFMathTranslate-next](https://github.com/PDFMathTranslate/PDFMathTranslate-next) 和 [BabelDOC](https://github.com/funstory-ai/BabelDOC) 使用 AGPL-3.0。
