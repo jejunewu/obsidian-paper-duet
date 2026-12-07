@@ -1,0 +1,19 @@
+package-lock.json
+  s_968bf4d7b64d25::t_15be764c8b3407 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "f0590fd9cf20c3306e4463fa2b662217020e4948",
+  "prompts": {},
+  "sessions": {
+    "s_968bf4d7b64d25": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a250fb-1eb6-7a80-8bd5-d2818f9398e2",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "wu <w.junjie@trip.com>"
+    }
+  }
+}
