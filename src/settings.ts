@@ -45,9 +45,14 @@ export class PaperDuetSettingsTab extends PluginSettingTab {
     new Setting(containerEl).setName("自动提取术语表").setDesc("提升长文术语一致性，但会额外调用模型并增加耗时。默认关闭。")
       .addToggle((toggle) => toggle.setValue(this.plugin.settings.autoGlossary)
         .onChange(async (value) => { this.plugin.settings.autoGlossary = value; await this.plugin.saveSettings(); }));
-    new Setting(containerEl).setName("工作目录").setDesc("论文快照、任务记录和本地 Python 环境所在目录。")
+    new Setting(containerEl).setName("工作目录").setDesc("存放论文快照、译文任务及批注草稿，可位于 Vault 外。")
       .addText((text) => text.setValue(this.plugin.settings.workDir)
         .onChange(async (value) => { this.plugin.settings.workDir = value.trim(); await this.plugin.saveSettings(); }));
+    new Setting(containerEl).setName("翻译环境的 Python 路径")
+      .setDesc("填写已按 README 准备好的虚拟环境中 bin/python 的绝对路径。留空时使用工作目录中兼容旧版的环境。")
+      .addText((text) => text.setValue(this.plugin.settings.pythonPath)
+        .setPlaceholder("~/路径/venv/bin/python")
+        .onChange(async (value) => { this.plugin.settings.pythonPath = value.trim(); await this.plugin.saveSettings(); }));
     new Setting(containerEl).setName("测试模型 API").setDesc("发送一条简短 Chat Completions 请求，验证地址、认证和模型；会消耗少量额度。")
       .addButton((button) => button.setButtonText("测试连接").onClick(async () => {
         button.setDisabled(true);
@@ -60,6 +65,6 @@ export class PaperDuetSettingsTab extends PluginSettingTab {
         } catch (error) { status.textContent = `连接失败：${String(error)}`; }
         finally { button.setDisabled(false); }
       }));
-    containerEl.createEl("p", { text: "首次翻译会下载 Python 依赖、识别模型和字体。翻译 API 费用由服务商收取；本地开源组件的许可和安装说明见 README。" });
+    containerEl.createEl("p", { text: "全文翻译前，请按 README 在终端准备 Python 依赖、识别模型和字体。翻译 API 费用由服务商收取。" });
   }
 }

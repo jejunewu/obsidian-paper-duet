@@ -5,6 +5,7 @@ import {
   type WorkspaceLeaf,
   type ViewStateResult,
 } from "obsidian";
+import { bundledBytes } from "../bundled-assets";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -113,7 +114,7 @@ export class PaperLensView extends FileView {
     state: Record<string, unknown>,
     result: ViewStateResult,
   ): Promise<void> {
-    // Restore tabs saved before Paper Duet became a standard FileView.
+    // Restore tabs saved before the plugin became a standard FileView.
     const path =
       typeof state.file === "string" ? state.file :
         typeof state.path === "string" ? state.path : "";
@@ -174,7 +175,7 @@ export class PaperLensView extends FileView {
   }
   private build(): void {
     this.contentEl.empty();
-    this.contentEl.addClass("paper-lens");
+    this.contentEl.addClass("paper-duet");
     const toolbar = this.contentEl.createDiv({
       cls: "pl-toolbar",
       attr: { role: "toolbar", "aria-label": "Paper Duet 工具栏" },
@@ -306,7 +307,7 @@ export class PaperLensView extends FileView {
     const originalHeader = originalPanel.createDiv({ cls: "pl-panel-header" });
     originalHeader.createEl("strong", { text: "原文" });
     const sourceEl = originalPanel.createDiv();
-    this.source = new PdfReader(sourceEl, this.plugin.resourceRoot);
+    this.source = new PdfReader(sourceEl);
     this.translateDivider = this.divider(
       panels,
       originalPanel,
@@ -322,7 +323,6 @@ export class PaperLensView extends FileView {
     this.button(translationHeader, "关闭译文", () => this.setTranslationOpen(false));
     this.translation = new PdfReader(
       this.translationPanel.createDiv(),
-      this.plugin.resourceRoot,
       "translation",
     );
     this.source.onPosition = (pos) => this.readerPosition("source", pos);
@@ -715,7 +715,7 @@ export class PaperLensView extends FileView {
     this.saveBusy = true;
     this.refreshAnnotations();
     try {
-      const font = await readFile(join(this.plugin.resourceRoot, "fonts/NotoSansCJKsc-Regular.otf"));
+      const font = bundledBytes("annotation-font");
       await this.original.save(font);
       await this.translated.save(font);
       new Notice("批注已保存到对应 PDF；首次备份保存在 .paper-lens.bak");
@@ -778,7 +778,7 @@ export class PaperLensView extends FileView {
           bytes: this.original.bytes,
           sizes: pdf.getPages().map((page) => page.getSize()),
           root: this.plugin.workRoot,
-          runtimePath: this.plugin.runtimePath,
+          pythonPath: this.plugin.pythonPath,
           api: this.plugin.apiConfig,
         },
         {
@@ -912,11 +912,10 @@ export class PaperLensView extends FileView {
         void this.translate(true).catch((error) => this.error(error));
     }
   }
-  shutdown(): void {
+  async shutdown(): Promise<void> {
     this.closed = true;
     this.manager.dispose();
-    this.source?.dispose();
-    this.translation?.dispose();
+    await Promise.all([this.source?.dispose(), this.translation?.dispose()]);
   }
   async onClose(): Promise<void> {
     if (!this.closed && this.hasUnsaved) {
@@ -931,6 +930,6 @@ export class PaperLensView extends FileView {
       }
     }
     await Promise.all([this.original.flush(), this.translated.flush()]);
-    this.shutdown();
+    await this.shutdown();
   }
 }

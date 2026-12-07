@@ -28,7 +28,7 @@ export interface TranslationOptions {
   bytes: Uint8Array;
   sizes: PageSize[];
   root: string;
-  runtimePath: string;
+  pythonPath?: string;
   api: ModelApiConfig;
 }
 export interface TranslationCallbacks {

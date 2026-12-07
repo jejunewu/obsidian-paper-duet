@@ -1,31 +1,27 @@
-import { join } from "node:path";
+import { access } from "node:fs/promises";
+import { constants } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import type { TranslationEvent, TranslationRun, TranslationJob } from "../core/types";
 import type { TranslationOptions } from "./manager";
 import { runTool } from "./tools";
 import { testConnection, validateApi } from "./api";
+import { bundledTranslationBridge } from "../bundled-assets";
 
-const preparing = new Map<string, Promise<void>>();
 export function startTranslation(options: TranslationOptions, job: TranslationJob,
   emit: (event: TranslationEvent) => void): TranslationRun {
   const controller = new AbortController();
   const done = (async () => {
     try {
       const api = validateApi(options.api);
+      const python = options.pythonPath || join(job.toolDir, "venv/bin/python");
+      if (!isAbsolute(python)) throw new Error("请填写翻译环境中 Python 的绝对路径。");
+      try { await access(python, constants.X_OK); }
+      catch { throw new Error("找不到可执行的 Python。请按 README 准备翻译环境，再在设置中填写 Python 路径。"); }
       emit({ type: "status", text: "正在验证模型 API…" });
       await testConnection(api, controller.signal);
-      emit({ type: "status", text: "正在准备 PDFMathTranslate 本地运行环境…" });
-      while (preparing.has(job.toolDir)) {
-        await preparing.get(job.toolDir)!.catch(() => {});
-        if (controller.signal.aborted) throw new Error("翻译已取消");
-      }
-      const setup = runTool("/bin/bash", [join(options.runtimePath, "bootstrap.sh"), job.toolDir],
-        job.outputDir, process.env, controller.signal);
-      preparing.set(job.toolDir, setup);
-      try { await setup; }
-      finally { if (preparing.get(job.toolDir) === setup) preparing.delete(job.toolDir); }
+      const bridge = bundledTranslationBridge();
       let finished = false, failure = "";
-      await runTool(join(job.toolDir, "venv/bin/python"), [join(options.runtimePath, "bridge.py")],
-        job.outputDir, { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONUNBUFFERED: "1" },
+      await runTool(python, ["-I", "-B", "-u", "-c", bridge], job.outputDir, process.env,
         controller.signal, {
           input: JSON.stringify({ jobPath: join(job.outputDir, "job.json"), api }), secret: api.apiKey,
           line: (line) => {

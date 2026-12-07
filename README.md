@@ -16,15 +16,17 @@
 - macOS 桌面版 Obsidian **1.12.7 或更新版本**，论文存放在本地 Vault。
 - PDF 需包含可见、可提取的文字，暂不支持扫描件。
 - 全文翻译需要 OpenAI 兼容模型服务的 API 地址、API Key 和模型 ID。
-- 首次翻译需联网下载 Python 运行环境、依赖、识别模型和字体，请预留数百 MB 缓存空间。
+- 全文翻译需要在终端预装 Python 环境和 BabelDOC 资源，请预留数百 MB 缓存空间。阅读和批注可离线使用。
 
 ## 安装
 
+社区目录上架后，可在“设置 → 第三方插件”中搜索 **Paper Duet**。也可以用 GitHub Release 手动安装。
+
 1. 从 [GitHub Releases](https://github.com/jejunewu/obsidian-paper-lens/releases/latest) 下载 `paper-duet-<版本号>.zip`。
-2. 在 Vault 中创建 `.obsidian/plugins/paper-duet/`，将压缩包内的 `main.js`、`manifest.json`、`styles.css` 和完整的 `resources/` 解压到该目录。
+2. 在 Vault 中创建 `.obsidian/plugins/paper-duet/`，将压缩包内的 `main.js`、`manifest.json` 和 `styles.css` 解压到该目录。
 3. 在 Obsidian 的“设置 → 第三方插件”中启用 Paper Duet。
 
-更新时替换上述文件和资源目录，再关闭并重新启用插件。
+更新时替换这三个文件，再关闭并重新启用插件。
 
 从本仓库手动安装的 Paper Lens 0.2.0 升级时，先保存批注、停用旧插件，再安装 Paper Duet。将旧插件目录中的 `data.json` 复制到 `paper-duet` 目录后启用，并重新打开论文标签页。旧设置会继续指向原来的 Obsidian 密钥和工作目录，已有译文和 PDF 批注可以继续使用。
 
@@ -58,6 +60,22 @@
 
 ## 配置与全文翻译
 
+### 在终端准备翻译环境
+
+安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，将本仓库的 [requirements.txt](runtime/pdfmath/requirements.txt) 下载到当前目录，在终端运行：
+
+```bash
+venv="$HOME/.local/share/paper-duet/venv"
+mkdir -p "$(dirname "$venv")"
+uv venv --python 3.12 "$venv"
+uv pip install --python "$venv/bin/python" -r requirements.txt
+"$venv/bin/python" -c 'from babeldoc.assets.assets import warmup; warmup()'
+```
+
+最后一步通过 BabelDOC 官方资源源将版面识别模型、字体、字符映射和分词数据下载到 `~/.cache/babeldoc/`。如果旧版已准备好环境，可保留迁移来的工作目录并复用其中的 Python 和缓存。
+
+### 配置模型服务
+
 打开“Obsidian → 设置 → Paper Duet”：
 
 | 配置 | 说明 |
@@ -69,10 +87,11 @@
 | 请求超时 | 单次请求 10–600 秒，默认 60 秒；长段落可适当调高。 |
 | 翻译请求并发 | 1–4，默认 4；同时作为每秒请求上限，遇到服务限流时可降低。 |
 | 自动提取术语表 | 默认关闭；开启可改善术语一致性，会增加 API 请求和耗时。 |
-| 工作目录 | 默认 `~/Library/Application Support/Paper Duet/`，存放运行环境和翻译任务文件。 |
+| 翻译环境的 Python 路径 | 填写 `~/.local/share/paper-duet/venv/bin/python`，或填写你自己的虚拟环境路径。迁移旧版时可留空，复用工作目录下的已有环境。 |
+| 工作目录 | 默认 `~/Library/Application Support/Paper Duet/`，在 Vault 外存放论文快照、翻译任务和批注草稿。 |
 
 1. 填写 API 地址、API Key 和模型 ID，可点击“测试连接”确认配置；该操作会消耗少量 API 额度。
-2. 打开论文，点击工具栏的“全文翻译”。首次运行会自动准备本地翻译环境。
+2. 打开论文，点击工具栏的“全文翻译”。插件会检查本地包版本和翻译资源，准备就绪后开始翻译。
 3. 等待版面识别、段落翻译和排版完成，插件会加载译文并保存中文 PDF。
 
 工具栏可切换模型或填写自定义模型 ID。“刷新模型”需要服务支持模型目录接口；服务没有模型目录时，仍可直接填写 ID。
@@ -95,7 +114,7 @@
 
 ## 数据与适用范围
 
-全文翻译使用 **PDFMathTranslate-next 2.9.0 / BabelDOC 0.6.2** 在本地解析和排版 PDF，段落文本发送到你配置的模型服务，API 费用由服务商收取。API Key 不写入插件配置或翻译任务文件。
+全文翻译使用 **PDFMathTranslate-next 2.9.0 / BabelDOC 0.6.2** 在本地解析和排版 PDF，翻译和连接测试会访问你配置的模型服务，刷新模型列表会调用同一服务的模型目录。发送的翻译内容包括论文段落，以及启用术语提取时的相关文本。服务商可能收取 API 费用。API Key 存在 Obsidian 密钥存储中。
 
 公式、图表及分页由翻译框架尽量保留，密集算法、小字号、复杂公式和参考文献仍可能出现排版问题。检测到段落翻译失败时，插件不会自动保存不完整译文；译文的语义准确性和排版仍需自行核对。
 
@@ -107,4 +126,4 @@
 - [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 使用 AGPL 或商业许可。
 - 中文批注字体 Noto Sans CJK 使用 [SIL Open Font License](assets/OFL.txt)。
 
-安装包包含翻译框架许可文本和来源说明，Python 依赖、识别模型及下载字体各自保留其许可。分发或修改相关组件时请遵守对应许可，详见 [运行时许可说明](runtime/pdfmath/NOTICE.md)。
+插件包内的 `main.js` 包含 PDF.js、字体等随附组件的许可证。Python 依赖、识别模型及下载字体保留各自的许可证，详见 [运行时许可说明](runtime/pdfmath/NOTICE.md)。

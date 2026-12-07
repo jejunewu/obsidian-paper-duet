@@ -14,7 +14,7 @@ packages implement recognition, paragraph translation and PDF typesetting.
   https://github.com/pymupdf/PyMuPDF/tree/1.25.2
   https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright
 
-AGPL license texts are included alongside this notice. Python wheels and their
-license metadata are installed on demand, not embedded in the plugin zip.
-Model weights and fonts are downloaded by BabelDOC and retain their own licenses.
+AGPL license texts are included alongside this notice. Python wheels are installed by the user in a separate environment. The user preloads
+model weights, fonts, CMaps and tokenizer data through BabelDOC in the terminal.
+These resources retain their upstream licenses.
 The model API is separately configured by the user and may incur service charges.

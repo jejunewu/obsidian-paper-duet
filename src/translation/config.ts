@@ -10,6 +10,7 @@ export interface PaperDuetSettings {
   reasoningEffort: string;
   autoGlossary: boolean;
   workDir: string;
+  pythonPath: string;
 }
 export interface ModelApiConfig {
   baseUrl: string;
@@ -24,11 +25,12 @@ export const DEFAULT_SETTINGS: PaperDuetSettings = {
   apiBaseUrl: "https://api.openai.com/v1", apiModel: "", apiKeySecret: "paper-duet-api-key",
   apiTimeout: 60, translationConcurrency: 4, reasoningEffort: "", autoGlossary: false,
   workDir: join(homedir(), "Library/Application Support/Paper Duet"),
+  pythonPath: "",
 };
 export function normalizeSettings(raw: unknown): PaperDuetSettings {
   const old = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   const settings = { ...DEFAULT_SETTINGS };
-  for (const key of ["apiBaseUrl", "apiModel", "apiKeySecret", "reasoningEffort", "workDir"] as const)
+  for (const key of ["apiBaseUrl", "apiModel", "apiKeySecret", "reasoningEffort", "workDir", "pythonPath"] as const)
     if (typeof old[key] === "string") settings[key] = old[key].trim() || DEFAULT_SETTINGS[key];
   if (!/^[a-z0-9-]+$/.test(settings.apiKeySecret)) settings.apiKeySecret = DEFAULT_SETTINGS.apiKeySecret;
   if (!["", "minimal", "low", "medium", "high"].includes(settings.reasoningEffort)) settings.reasoningEffort = "";

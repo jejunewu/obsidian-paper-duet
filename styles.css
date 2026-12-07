@@ -1,4 +1,4 @@
-.paper-lens {
+.paper-duet {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -6,7 +6,7 @@
   overflow: hidden;
   color: var(--text-normal);
 }
-.paper-lens [hidden] {
+.paper-duet [hidden] {
   display: none !important;
 }
 .pl-toolbar {
@@ -181,7 +181,7 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-.paper-lens .textLayer {
+.paper-duet .textLayer {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -191,25 +191,25 @@
   transform-origin: 0 0;
   z-index: 2;
 }
-.paper-lens .textLayer :is(span, br) {
+.paper-duet .textLayer :is(span, br) {
   color: transparent;
   position: absolute;
   white-space: pre;
   cursor: text;
   transform-origin: 0 0;
 }
-.paper-lens .textLayer > :not(.markedContent),
-.paper-lens .textLayer .markedContent span:not(.markedContent) {
+.paper-duet .textLayer > :not(.markedContent),
+.paper-duet .textLayer .markedContent span:not(.markedContent) {
   z-index: 1;
 }
-.paper-lens .textLayer span.markedContent {
+.paper-duet .textLayer span.markedContent {
   top: 0;
   height: 0;
 }
-.paper-lens .textLayer ::selection {
+.paper-duet .textLayer ::selection {
   background: rgba(0, 110, 220, 0.25);
 }
-.paper-lens .textLayer br::selection {
+.paper-duet .textLayer br::selection {
   background: transparent;
 }
 .pl-existing-annotation {

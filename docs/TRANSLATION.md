@@ -8,7 +8,7 @@
 | --- | --- |
 | `src/translation/api.ts` | Base URL 校验、连接测试、可选模型目录、错误脱敏 |
 | `src/translation/config.ts` | 模型服务设置及参数范围归一化 |
-| `src/translation/backend.ts` | 准备运行环境、启动独立 Python 进程、接收进度、取消任务 |
+| `src/translation/backend.ts` | 运行用户预装的 Python、接收进度、取消任务 |
 | `runtime/pdfmath/bridge.py` | 构建上游配置、运行引擎、拦截段落错误、验证和发布产物 |
 | `src/translation/manager.ts` | 文档互斥、任务关联、产物接收、保存及移动恢复 |
 | `src/translation/protocol.ts` | 清单、路径、PDF 页数、尺寸及 SHA-256 校验 |
@@ -26,7 +26,7 @@ API Key 存在 Obsidian SecretStorage 中，`data.json` 只记录密钥引用。
 ## 执行与交付
 
 1. 校验 API 配置，验证模型连接。
-2. 在工作目录内复用或安装 uv、隔离的 Python 3.12.12 环境及固定版本依赖。识别模型和字体由上游下载。
+2. 使用用户在终端预装的 Python 环境检查固定版本依赖和 BabelDOC 缓存。资源检查通过后才调用翻译引擎。
 3. 保存源文快照与 `job.json`，通过 PDFMathTranslate 的 SettingsModel / create_babeldoc_config 构建 BabelDOC 配置。
 4. 在同一 Python 进程调用 BabelDOC `async_translate`，上报解析、识别、翻译和排版事件。收到 finish 事件即结束迭代，防止已完成任务继续等待开放进度流。
 5. 检测到段落失败或内容过滤日志时判定失败，即使上游已经生成 PDF，也不发布完成清单。
@@ -37,7 +37,7 @@ API Key 存在 Obsidian SecretStorage 中，`data.json` 只记录密钥引用。
 
 ## 任务与恢复
 
-任务位于 `工作目录/documents/<指纹>/translation/`，运行环境位于 `工作目录/tools/pdfmath-2.9.0-v1/`。指纹包含文档标识、源内容 SHA-256、引擎版本、服务地址、模型、推理强度及术语设置。禁用上游共享段落缓存，避免不同服务产生错误的缓存关联。
+任务位于 `工作目录/documents/<指纹>/translation/`，Python 可通过插件设置指定。设置留空时使用旧版的 `工作目录/tools/pdfmath-2.9.0-v1/venv/bin/python`。指纹包含文档标识、源内容 SHA-256、引擎版本、服务地址、模型、推理强度及术语设置。禁用上游共享段落缓存，避免不同服务产生错误的缓存关联。
 
 原文或父文件夹在 Vault 内移动后，当前路径未找到任务时按源内容和同配置指纹查找已完成任务。任务保留创建时的标识，支持后续再次移动。已保存译文按原路径、当前原文目录中的导出文件名及当前原文对应的 `.zh-CN.pdf` 查找，并验证其保存摘要。摘要不同则先验证不可变 `final.pdf`，再比较排除 Paper Duet 批注后的对象图；仅批注变化时采用该导出文件并更新 `saved.json`。缺失时可从有效完成产物重新导出正文，导出文件的用户批注需从备份恢复。打开视图监听 Vault rename 事件，自动恢复关联及批注草稿路径。
 

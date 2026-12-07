@@ -6,7 +6,7 @@ const output = `paper-duet-${version}.zip`;
 await rm(`dist/${output}`, { force: true });
 const result = spawnSync(
   "zip",
-  ["-q", "-r", output, "main.js", "manifest.json", "styles.css", "resources"],
+  ["-q", "-r", output, "main.js", "manifest.json", "styles.css"],
   { cwd: "dist", stdio: "inherit" },
 );
 if (result.status !== 0) process.exit(result.status ?? 1);

@@ -36,6 +36,7 @@ export class PdfReader {
   private mode: "continuous" | "single" = "continuous";
   private page = 1;
   private disposed = false;
+  private disposal?: Promise<void>;
   private annotations: Annotation[] = [];
   private selected?: string;
   private lastPosition: Position = { page: 1, fraction: 0 };
@@ -56,7 +57,6 @@ export class PdfReader {
   private frame = 0;
   constructor(
     readonly el: HTMLElement,
-    private root: string,
     pane: "source" | "translation" = "source",
   ) {
     el.classList.add("pl-reader");
@@ -86,7 +86,7 @@ export class PdfReader {
   async load(bytes: Uint8Array): Promise<string[]> {
     for (const old of this.docs) await old.destroy();
     this.docs.clear();
-    const doc = await openPdf(bytes, this.root);
+    const doc = await openPdf(bytes);
     this.docs.add(doc);
     const texts: string[] = [],
       sizes: PageSize[] = [];
@@ -142,7 +142,7 @@ export class PdfReader {
     this.layout();
   }
   async pageArtifact(page: number, bytes: Uint8Array): Promise<void> {
-    const doc = await openPdf(bytes, this.root);
+    const doc = await openPdf(bytes);
     if (this.disposed) {
       await doc.destroy();
       return;
@@ -161,10 +161,11 @@ export class PdfReader {
       this.docs.delete(old);
       await old.destroy();
     }
-    if (this.isNear(slot)) await this.render(slot);
+    // A hidden window can pause PDF.js canvas rendering while export proceeds.
+    if (this.isNear(slot)) void this.render(slot);
   }
   async merged(bytes: Uint8Array): Promise<void> {
-    const doc = await openPdf(bytes, this.root);
+    const doc = await openPdf(bytes);
     if (this.disposed) {
       await doc.destroy();
       return;
@@ -390,7 +391,7 @@ export class PdfReader {
       canvas.style.height = `${viewport.height}px`;
       slot.surface.replaceChildren(canvas);
       const context = canvas.getContext("2d")!;
-      const pdfjs = await pdfRuntime(this.root);
+      const pdfjs = await pdfRuntime();
       slot.render = page.render({
         canvasContext: context,
         viewport,
@@ -607,7 +608,8 @@ export class PdfReader {
       : `第 ${this.slots.indexOf(slot) + 1} 页 · 等待译文`;
     slot.surface.append(label);
   }
-  dispose(): void {
+  dispose(): Promise<void> {
+    if (this.disposal) return this.disposal;
     this.disposed = true;
     this.finishPointer?.();
     cancelAnimationFrame(this.zoomFrame);
@@ -621,7 +623,9 @@ export class PdfReader {
     this.el.removeEventListener("keyup", this.selectionCompleted);
     this.el.removeEventListener("wheel", this.wheel);
     for (const slot of this.slots) this.release(slot);
-    for (const doc of this.docs) void doc.destroy();
+    this.disposal = Promise.allSettled([...this.docs].map((doc) => doc.destroy()))
+      .then(() => {});
     this.docs.clear();
+    return this.disposal;
   }
 }

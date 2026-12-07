@@ -7,7 +7,7 @@ import {
   normalizePath,
 } from "obsidian";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import {
   DEFAULT_SETTINGS,
   normalizeSettings,
@@ -21,15 +21,9 @@ import { disposePdfRuntime } from "./pdf/runtime";
 
 export default class PaperDuetPlugin extends Plugin {
   settings: PaperDuetSettings = { ...DEFAULT_SETTINGS };
-  get resourceRoot(): string {
-    return join(
-      this.basePath,
-      this.manifest.dir ?? `.obsidian/plugins/${this.manifest.id}`,
-      "resources",
-    );
-  }
-  get runtimePath(): string {
-    return join(this.resourceRoot, "pdfmath");
+  get pythonPath(): string {
+    const path = this.settings.pythonPath;
+    return path.replace(/^~(?=\/)/, homedir());
   }
   get apiConfig(): ModelApiConfig {
     return {
@@ -121,8 +115,9 @@ export default class PaperDuetPlugin extends Plugin {
     }
   }
   onunload(): void {
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE))
-      if (leaf.view instanceof PaperLensView) leaf.view.shutdown();
-    disposePdfRuntime();
+    const readers = this.app.workspace.getLeavesOfType(VIEW_TYPE).flatMap(({ view }) =>
+      view instanceof PaperLensView ? [view.shutdown()] : [],
+    );
+    disposePdfRuntime(readers);
   }
 }

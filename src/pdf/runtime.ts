@@ -1,42 +1,55 @@
-import { pathToFileURL } from "node:url";
-import { readFileSync } from "node:fs";
 import type * as PdfJs from "pdfjs-dist";
+import { bundledBytes, bundledPdfWorker } from "../bundled-assets";
+
 let loaded: Promise<typeof PdfJs> | undefined;
-export function disposePdfRuntime(): void {
-  const current = loaded;
+let workerUrl: string | undefined;
+let sharedWorker: PdfJs.PDFWorker | undefined;
+
+export function disposePdfRuntime(readers: Promise<void>[]): void {
+  const worker = sharedWorker;
+  const url = workerUrl;
+  sharedWorker = undefined;
+  workerUrl = undefined;
   loaded = undefined;
-  if (current)
-    void current
-      .then((pdfjs) => {
-        pdfjs.GlobalWorkerOptions.workerPort?.terminate();
-        pdfjs.GlobalWorkerOptions.workerPort = null;
-      })
-      .catch(() => {});
-}
-export function pdfRuntime(resourceRoot: string): Promise<typeof PdfJs> {
-  loaded ??= Promise.resolve().then(() => {
-    const pdfjs = require(`${resourceRoot}/pdfjs/pdf.cjs`) as typeof PdfJs;
-    const url = URL.createObjectURL(
-      new Blob([readFileSync(`${resourceRoot}/pdfjs/worker.js`, "utf8")], {
-        type: "text/javascript",
-      }),
-    );
-    pdfjs.GlobalWorkerOptions.workerPort = new Worker(url);
-    URL.revokeObjectURL(url);
-    return pdfjs;
+  void Promise.allSettled(readers).then(() => {
+    worker?.destroy();
+    if (url) URL.revokeObjectURL(url);
   });
+}
+
+export function pdfRuntime(): Promise<typeof PdfJs> {
+  loaded ??= import("pdfjs-dist");
   return loaded;
 }
-export async function openPdf(
-  bytes: Uint8Array,
-  root: string,
-): Promise<PdfJs.PDFDocumentProxy> {
-  const pdfjs = await pdfRuntime(root);
+
+class BundledCMapReader {
+  async fetch({ name }: { name: string }) {
+    return { cMapData: bundledBytes(`cmaps/${name}.bcmap`), isCompressed: true };
+  }
+}
+
+class BundledStandardFontReader {
+  async fetch({ filename }: { filename: string }) {
+    return bundledBytes(`standard_fonts/${filename}`);
+  }
+}
+
+export async function openPdf(bytes: Uint8Array): Promise<PdfJs.PDFDocumentProxy> {
+  const runtime = pdfRuntime();
+  const pdfjs = await runtime;
+  if (runtime !== loaded) throw new Error("PDF 阅读器已关闭");
+  workerUrl ??= URL.createObjectURL(
+    new Blob([bundledPdfWorker()], { type: "text/javascript" }),
+  );
+  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+  // The runtime owns the worker, so closing one PDF leaves other pages and tabs available.
+  sharedWorker ??= new pdfjs.PDFWorker();
   return pdfjs.getDocument({
+    worker: sharedWorker,
     data: new Uint8Array(bytes),
-    cMapUrl: pathToFileURL(`${root}/pdfjs/cmaps/`).href,
-    cMapPacked: true,
-    standardFontDataUrl: pathToFileURL(`${root}/pdfjs/standard_fonts/`).href,
+    CMapReaderFactory: BundledCMapReader,
+    StandardFontDataFactory: BundledStandardFontReader,
+    useWorkerFetch: false,
     isEvalSupported: false,
   }).promise;
 }

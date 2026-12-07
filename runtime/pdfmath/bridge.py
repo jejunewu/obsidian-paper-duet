@@ -141,7 +141,7 @@ def engine_settings(api, output, skip_scanned_detection=False):
 
 async def translate(job, api):
     started = time.monotonic()
-    emit({"type": "status", "text": "正在加载本地识别模型；首次运行会下载模型和字体…"})
+    emit({"type": "status", "text": "正在加载本地识别模型…"})
     from pdf2zh_next.config.model import SettingsModel
     from pdf2zh_next.high_level import create_babeldoc_config
     from babeldoc.format.pdf.high_level import async_translate
@@ -186,25 +186,42 @@ async def translate(job, api):
     emit({"type": "done"})
 
 
+def check_runtime():
+    expected = {"pdf2zh-next": "2.9.0", "babeldoc": "0.6.2", "pymupdf": "1.25.2",
+                "bitstring": "4.3.1", "onnxruntime": "1.31.0"}
+    for name, version in expected.items():
+        try:
+            installed = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            installed = None
+        if installed != version:
+            raise RuntimeError(f"翻译环境需要 {name}=={version}，请按 README 准备 Python 环境。")
+
+    from babeldoc.assets.assets import generate_all_assets_file_list, verify_file
+    from babeldoc.const import CACHE_FOLDER
+
+    # Verify the pinned engine's offline asset manifest before it can fetch missing assets.
+    for category, assets in generate_all_assets_file_list().items():
+        for item in assets:
+            if not verify_file(CACHE_FOLDER / category / item["name"], item["sha3_256"]):
+                raise RuntimeError("翻译资源缺失或损坏。请按 README 在终端预先下载 BabelDOC 资源。")
+
+
 def main():
     global SECRET
-    if sys.argv[1:] == ["--check"]:
-        expected = {"pdf2zh-next": "2.9.0", "babeldoc": "0.6.2", "pymupdf": "1.25.2",
-                    "bitstring": "4.3.1", "onnxruntime": "1.31.0"}
-        for name, version in expected.items():
-            if importlib.metadata.version(name) != version:
-                raise RuntimeError(f"Incompatible dependency: {name}")
-        # Catch the known BitStream import break without loading the ML model.
-        from bitstring import BitStream
-        import pymupdf
-        print("Paper Duet PDFMathTranslate runtime ready", flush=True)
-        return
-    payload = json.load(sys.stdin)
-    api = payload["api"]
-    SECRET = api["apiKey"]
-    job = json.loads(Path(payload["jobPath"]).read_text(encoding="utf-8"))
+    checking = sys.argv[1:] == ["--check"]
     try:
-        asyncio.run(translate(job, api))
+        if not checking:
+            payload = json.load(sys.stdin)
+            api = payload["api"]
+            SECRET = api["apiKey"]
+            job = json.loads(Path(payload["jobPath"]).read_text(encoding="utf-8"))
+            emit({"type": "status", "text": "正在检查本地翻译环境…"})
+        check_runtime()
+        if checking:
+            print("Paper Duet PDFMathTranslate runtime ready", flush=True)
+        else:
+            asyncio.run(translate(job, api))
     except Exception as error:
         emit({"type": "error", "text": clean(error)[:2500]})
         sys.exit(1)
