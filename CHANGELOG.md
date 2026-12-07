@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.3.1
+
+- GitHub 仓库更名为 `obsidian-paper-duet`，更新发布包中的源码链接。
+- 新备份使用 `.paper-duet.bak` 后缀，已有的首份备份继续保留。
+
 ## 0.3.0
 
 - 更名为 Paper Duet · 论镜，插件 ID 改为 `paper-duet`。

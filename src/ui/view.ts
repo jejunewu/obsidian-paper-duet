@@ -16,7 +16,7 @@ import { textStyle } from "../core/annotations";
 import { clampZoom, type Position } from "../core/geometry";
 import { digest } from "../translation/protocol";
 import { PdfReader } from "../pdf/reader";
-import { withoutPaperLensAnnotations } from "../pdf/annotations";
+import { withoutPaperDuetAnnotations } from "../pdf/annotations";
 import { AnnotationDocument } from "../pdf/annotation-document";
 import { TranslationManager } from "../translation/manager";
 import { listModels, validateApi } from "../translation/api";
@@ -32,7 +32,7 @@ function hexColor(color: Annotation["color"]): string {
   return "#" + color.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("");
 }
 
-export class PaperLensView extends FileView {
+export class PaperDuetView extends FileView {
   private path = "";
   private source?: PdfReader;
   private translation?: PdfReader;
@@ -614,7 +614,7 @@ export class PaperLensView extends FileView {
       const bytes = new Uint8Array(await this.app.vault.readBinary(file));
       await this.original.load(join(this.plugin.basePath, this.path), bytes);
       const pages = await this.source!.load(
-        await withoutPaperLensAnnotations(bytes),
+        await withoutPaperDuetAnnotations(bytes),
       );
       if (this.closed) return;
       this.pageTexts = pages;
@@ -718,7 +718,7 @@ export class PaperLensView extends FileView {
       const font = bundledBytes("annotation-font");
       await this.original.save(font);
       await this.translated.save(font);
-      new Notice("批注已保存到对应 PDF；首次备份保存在 .paper-lens.bak");
+      new Notice("批注已保存到对应 PDF");
     } finally {
       this.saveBusy = false;
       this.refreshAnnotations();
@@ -873,7 +873,7 @@ export class PaperLensView extends FileView {
       }
       await this.translated.load(path, bytes);
     }
-    await this.translation!.merged(await withoutPaperLensAnnotations(this.translated.bytes!));
+    await this.translation!.merged(await withoutPaperDuetAnnotations(this.translated.bytes!));
     this.annotationsChanged("translation");
   }
   private async resolveUnsaved(): Promise<boolean> {

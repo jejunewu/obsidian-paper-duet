@@ -239,7 +239,7 @@
 .pl-text {
   background: transparent !important;
   color: var(--pl-color) !important;
-  font-family: "PaperLensChinese", sans-serif;
+  font-family: "PaperDuetChinese", sans-serif;
   text-align: left;
   white-space: pre-wrap;
   overflow: visible;

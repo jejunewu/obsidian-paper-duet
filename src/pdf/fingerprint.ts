@@ -1,5 +1,5 @@
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNull, PDFObject, PDFStream } from "pdf-lib";
-import { isPaperLensAnnotation } from "./annotations";
+import { isPaperDuetAnnotation } from "./annotations";
 import { digest } from "../translation/protocol";
 
 // Hash the reachable PDF object graph, not its file serialization. Paper Duet
@@ -21,7 +21,7 @@ export async function translationFingerprint(bytes: Uint8Array): Promise<string>
       const keep = doc.context.obj([]);
       for (let i = 0; i < annotations.size(); i++) {
         const item = annotations.lookup(i);
-        if (!(item instanceof PDFDict) || !isPaperLensAnnotation(item)) keep.push(annotations.get(i));
+        if (!(item instanceof PDFDict) || !isPaperDuetAnnotation(item)) keep.push(annotations.get(i));
       }
       if (keep.size()) page.node.set(PDFName.of("Annots"), keep);
       else page.node.delete(PDFName.of("Annots"));

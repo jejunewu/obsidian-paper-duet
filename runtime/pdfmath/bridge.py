@@ -14,7 +14,7 @@ import sys
 import time
 import uuid
 
-PREFIX = "PAPER_LENS_EVENT "
+PREFIX = "PAPER_DUET_EVENT "
 SECRET = ""
 
 

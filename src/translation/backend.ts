@@ -25,9 +25,9 @@ export function startTranslation(options: TranslationOptions, job: TranslationJo
         controller.signal, {
           input: JSON.stringify({ jobPath: join(job.outputDir, "job.json"), api }), secret: api.apiKey,
           line: (line) => {
-            if (!line.startsWith("PAPER_LENS_EVENT ")) return;
+            if (!line.startsWith("PAPER_DUET_EVENT ")) return;
             let event: TranslationEvent;
-            try { event = JSON.parse(line.slice("PAPER_LENS_EVENT ".length)); }
+            try { event = JSON.parse(line.slice("PAPER_DUET_EVENT ".length)); }
             catch { failure = "翻译引擎返回了无效的进度数据"; return; }
             if (!event || typeof event !== "object") { failure = "翻译引擎返回了无效事件"; return; }
             if (event.type === "done") finished = true;

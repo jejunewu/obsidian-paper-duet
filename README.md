@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/paper-lens-logo.png" alt="论镜（Paper Duet）Logo：论文与镜头" width="160" />
+  <img src="docs/images/paper-duet-logo.png" alt="论镜（Paper Duet）Logo：论文与镜头" width="160" />
 </p>
 
 # Paper Duet · 论镜
@@ -22,7 +22,7 @@
 
 社区目录上架后，可在“设置 → 第三方插件”中搜索 **Paper Duet**。也可以用 GitHub Release 手动安装。
 
-1. 从 [GitHub Releases](https://github.com/jejunewu/obsidian-paper-lens/releases/latest) 下载 `paper-duet-<版本号>.zip`。
+1. 从 [GitHub Releases](https://github.com/jejunewu/obsidian-paper-duet/releases/latest) 下载 `paper-duet-<版本号>.zip`。
 2. 在 Vault 中创建 `.obsidian/plugins/paper-duet/`，将压缩包内的 `main.js`、`manifest.json` 和 `styles.css` 解压到该目录。
 3. 在 Obsidian 的“设置 → 第三方插件”中启用 Paper Duet。
 
@@ -54,7 +54,7 @@
 | 删除 / 撤销 | 删除选中的 Paper Duet 批注，或撤销本次保存前的批注操作。 |
 | 保存 | 将两栏的待保存批注分别写入对应 PDF，保留其他阅读器的批注。 |
 
-每个 PDF 首次保存时会保留 `文件.pdf.paper-lens.bak` 备份。文件被外部修改时，插件会拒绝覆盖；关闭含未保存批注的文档时，可选择保存、放弃或取消关闭。两栏各自保留撤销记录和恢复草稿，收起译文栏后待保存批注仍会保留。
+每个 PDF 首次保存时会保留 `文件.pdf.paper-duet.bak` 备份。已有旧版备份的文件继续保留原备份。文件被外部修改时，插件会拒绝覆盖；关闭含未保存批注的文档时，可选择保存、放弃或取消关闭。两栏各自保留撤销记录和恢复草稿，收起译文栏后待保存批注仍会保留。
 
 中文文字批注会嵌入约 16 MB 的字体，后续保存复用该字体。文字超出框时，请扩大文字框或缩短内容。
 
@@ -122,7 +122,7 @@ uv pip install --python "$venv/bin/python" -r requirements.txt
 
 Paper Duet 的原创代码采用 [GNU AGPL v3](LICENSE)（`AGPL-3.0-only`）。各版本的对应源码与构建脚本可从同版本的 GitHub Release 获取。
 
-使用问题和功能建议请提交到 [GitHub Issues](https://github.com/jejunewu/obsidian-paper-lens/issues)，版本变化见 [更新记录](CHANGELOG.md)。反馈时请注明插件版本、Obsidian 版本和问题现象，避免附带 API Key 或敏感论文内容。
+使用问题和功能建议请提交到 [GitHub Issues](https://github.com/jejunewu/obsidian-paper-duet/issues)，版本变化见 [更新记录](CHANGELOG.md)。反馈时请注明插件版本、Obsidian 版本和问题现象，避免附带 API Key 或敏感论文内容。
 
 - [PDFMathTranslate-next](https://github.com/PDFMathTranslate/PDFMathTranslate-next) 和 [BabelDOC](https://github.com/funstory-ai/BabelDOC) 使用 AGPL-3.0。
 - [PyMuPDF](https://github.com/pymupdf/PyMuPDF) 使用 AGPL 或商业许可。

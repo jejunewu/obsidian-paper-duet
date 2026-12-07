@@ -16,7 +16,7 @@ import {
 } from "./settings";
 import type { ModelApiConfig } from "./translation/config";
 import { PdfPicker } from "./ui/modals";
-import { PaperLensView, VIEW_TYPE } from "./ui/view";
+import { PaperDuetView, VIEW_TYPE } from "./ui/view";
 import { disposePdfRuntime } from "./pdf/runtime";
 
 export default class PaperDuetPlugin extends Plugin {
@@ -52,7 +52,7 @@ export default class PaperDuetPlugin extends Plugin {
     }
     this.settings = normalizeSettings(await this.loadData());
     await this.saveSettings();
-    this.registerView(VIEW_TYPE, (leaf) => new PaperLensView(leaf, this));
+    this.registerView(VIEW_TYPE, (leaf) => new PaperDuetView(leaf, this));
     this.addSettingTab(new PaperDuetSettingsTab(this.app, this));
     this.addCommand({
       id: "open-paper",
@@ -93,7 +93,7 @@ export default class PaperDuetPlugin extends Plugin {
     this.registerEvent(
       this.app.vault.on("rename", (file, oldPath) => {
         for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE))
-          if (leaf.view instanceof PaperLensView)
+          if (leaf.view instanceof PaperDuetView)
             leaf.view.fileRenamed(file.path, oldPath);
       }),
     );
@@ -116,7 +116,7 @@ export default class PaperDuetPlugin extends Plugin {
   }
   onunload(): void {
     const readers = this.app.workspace.getLeavesOfType(VIEW_TYPE).flatMap(({ view }) =>
-      view instanceof PaperLensView ? [view.shutdown()] : [],
+      view instanceof PaperDuetView ? [view.shutdown()] : [],
     );
     disposePdfRuntime(readers);
   }

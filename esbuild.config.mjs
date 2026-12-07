@@ -32,7 +32,7 @@ for (const [dir, pattern] of [
 
 const { version } = JSON.parse(await readFile("manifest.json", "utf8"));
 const projectLicense = await readFile("LICENSE", "utf8");
-const sourceUrl = `https://github.com/jejunewu/obsidian-paper-lens/tree/${version}`;
+const sourceUrl = `https://github.com/jejunewu/obsidian-paper-duet/tree/${version}`;
 
 const licenseFiles = [
   ["Noto Sans CJK SC", "assets/OFL.txt"],
