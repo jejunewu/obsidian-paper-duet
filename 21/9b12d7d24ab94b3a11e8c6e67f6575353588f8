@@ -1,0 +1,47 @@
+src/translation/backend.ts
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 28,30
+package-lock.json
+  s_968bf4d7b64d25::t_4499fdcd8aff9d 3,9
+CHANGELOG.md
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 3-7
+esbuild.config.mjs
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 35
+src/pdf/annotations.ts
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 17,34,48,58,101
+manifest.json
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 4
+package.json
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 3
+styles.css
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 242
+src/pdf/fingerprint.ts
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 2,24
+README.md
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 2,25,57,125
+src/pdf/source.ts
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 1,15-24
+runtime/pdfmath/bridge.py
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 17
+src/main.ts
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 19,55,96,119
+versions.json
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 6-7
+src/ui/view.ts
+  s_968bf4d7b64d25::t_17a49f3a6c1fdc 19,35,617,721,876
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "219b12d7d24ab94b3a11e8c6e67f6575353588f8",
+  "prompts": {},
+  "sessions": {
+    "s_968bf4d7b64d25": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a250fb-1eb6-7a80-8bd5-d2818f9398e2",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "wu <w.junjie@trip.com>"
+    }
+  }
+}
